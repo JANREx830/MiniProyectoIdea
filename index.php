@@ -29,7 +29,6 @@
             font-size: 22px;
         }
 
-        /* NAVEGACIÓN Y CABECERA */
         header {
             padding: 15px 40px;
             border-bottom: 2px solid var(--superficie);
@@ -60,7 +59,6 @@
             color: var(--primario);
         }
 
-        /* CONTENEDORES DE VISTA */
         .view {
             display: none;
             padding: 40px;
@@ -73,7 +71,6 @@
 
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-        /* BOTONES CON ICONOGRAFÍA */
         .btn-icon {
             display: flex;
             flex-direction: column;
@@ -89,10 +86,8 @@
         }
 
         .btn-icon:hover { transform: translateY(-5px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
-
         .btn-icon img { width: 80px; height: 80px; margin-bottom: 10px; }
 
-        /* TABLAS CRUD */
         table {
             width: 100%;
             border-collapse: collapse;
@@ -101,11 +96,11 @@
         }
 
         th { background: var(--superficie); padding: 12px; text-align: left; border-bottom: 2px solid var(--primario); }
-        td { padding: 12px; border-bottom: 1px solid var(--superficie); }
+        td { padding: 12px; border-bottom: 1px solid var(--superficie); vertical-align: middle; }
 
-        .action-icon { width: 24px; height: 24px; cursor: pointer; margin: 0 5px; }
+        .action-icon { width: 20px; height: 20px; cursor: pointer; margin: 0 5px; opacity: 0.7; transition: 0.2s; }
+        .action-icon:hover { opacity: 1; transform: scale(1.1); }
 
-        /* FORMULARIOS */
         .form-group { margin-bottom: 15px; text-align: left; }
         label { display: block; font-size: 12px; color: var(--neutro); margin-bottom: 5px; }
         input, select {
@@ -114,6 +109,7 @@
             border: 1px solid var(--neutro);
             border-radius: 8px;
             font-family: Arial;
+            box-sizing: border-box;
         }
 
         .btn-main {
@@ -124,6 +120,19 @@
             border-radius: 25px;
             font-family: 'Arial Black';
             cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-main:hover { opacity: 0.9; }
+
+        .btn-secondary {
+            background: var(--neutro);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-family: 'Arial Black';
+            cursor: pointer;
+            margin-left: 10px;
         }
     </style>
 </head>
@@ -145,7 +154,7 @@
     </div>
 </header>
 
-<nav id="main-nav">
+<nav id="main-nav" style="display: none;">
     <button onclick="showView('asistencia')" class="active">Marcar Asistencia</button>
     <button onclick="showView('historial')">Historial</button>
     <button onclick="showView('reportes')">Reportes</button>
@@ -154,7 +163,7 @@
 
 <section id="login-view" class="view active" style="max-width: 400px; margin-top: 80px;">
     <div style="text-align: center; margin-bottom: 30px;">
-        <h2 style="margin-bottom: 10px;">Acceso Administrativo</h2>
+        <h2>Acceso Administrativo</h2>
         <p style="font-size: 14px; color: var(--neutro);">Ingrese sus credenciales para gestionar el sistema.</p>
     </div>
     <div style="background: var(--superficie); padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
@@ -179,12 +188,10 @@
     </div>
     <div style="display: flex; justify-content: center; gap: 30px;">
         <div class="btn-icon" onclick="registrar('Entrada')">
-            <img src="assets/entrada.png" alt="Icono Entrada">
-            <span>ENTRADA</span>
+            <img src="assets/entrada.png" alt="Entrada">
         </div>
         <div class="btn-icon" onclick="registrar('Salida')">
-            <img src="assets/salida.png" alt="Icono Salida">
-            <span>SALIDA</span>
+            <img src="assets/salida.png" alt="Salida">
         </div>
     </div>
 </section>
@@ -202,13 +209,31 @@
 <section id="reportes" class="view">
     <h2>Reporte de Actividad</h2>
     <div id="stats-summary" style="display: flex; gap: 20px; margin-bottom: 30px;"></div>
-    <canvas id="reportChart" style="width:100%; max-height:300px; background: #f9f9f9; border-radius: 10px;"></canvas>
 </section>
 
 <section id="config" class="view">
     <h2>Gestión de Personal</h2>
-    <div style="background: var(--superficie); padding: 25px; border-radius: 15px; margin-bottom: 30px;">
-        <h3>Añadir Nuevo Usuario</h3>
+    
+    <div id="config-toolbar" style="display: flex; justify-content: space-between; align-items: center; background: var(--superficie); padding: 20px; border-radius: 15px; margin-bottom: 30px;">
+        <div style="flex: 1; max-width: 400px; position: relative; display: flex; align-items: center;">
+            <img src="assets/busqueda_usuario.png" alt="Buscar" style="position: absolute; left: 15px; width: 25px; height: 25px; pointer-events: none;">
+            
+            <input type="text" id="user-search" placeholder="Buscar por nombre..." onkeyup="filterUsers()" 
+                   style="padding: 12px 12px 12px 50px; border-radius: 25px; border: 1px solid var(--neutro); width: 100%; box-sizing: border-box;">
+        </div>
+        
+        <div onclick="toggleAddForm(true)" style="cursor: pointer; transition: 0.2s;" title="Añadir Nuevo Usuario">
+            <img src="assets/agregar_usuario.png" alt="Agregar" style="width: 60px; height: 60px;">
+        </div>
+    </div>
+
+    <div id="user-form-container" style="display: none; background: var(--superficie); padding: 25px; border-radius: 15px; margin-bottom: 30px; animation: fadeIn 0.3s;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 id="form-title" style="margin: 0;">Añadir Nuevo Usuario</h3>
+            <button class="btn-secondary" onclick="toggleAddForm(false)" style="margin: 0;">VOLVER</button>
+        </div>
+        
+        <input type="hidden" id="edit-user-id">
         <div style="display: flex; gap: 15px; align-items: flex-end;">
             <div class="form-group" style="flex: 2;">
                 <label>Nombre Completo</label>
@@ -219,195 +244,201 @@
                 <select id="new-role">
                     <option value="Juez">Juez</option>
                     <option value="Abogado">Abogado</option>
-                    <option value="Administrativo">Administrativo</option>
-                    <option value="Funcionario">Funcionario Público</option>
+                    <option value="Personal Administrativo">Personal Administrativo</option>
+                    <option value="Funcionario P?blico">Funcionario Público</option>
                 </select>
             </div>
-            <button class="btn-main" onclick="createUser()">GUARDAR</button>
+            <button class="btn-main" id="btn-create" onclick="createUser()">GUARDAR</button>
+            <button class="btn-main" id="btn-update" onclick="updateUser()" style="display:none;">ACTUALIZAR</button>
         </div>
     </div>
 
-    <h3>Usuarios Registrados</h3>
-    <table>
-        <thead>
-            <tr><th>Nombre</th><th>Cargo</th><th>Acciones</th></tr>
-        </thead>
-        <tbody id="user-table-body"></tbody>
-    </table>
+    <div id="registered-users-section">
+        <h3>Usuarios Registrados</h3>
+        <table>
+            <thead>
+                <tr><th>Nombre</th><th>Cargo</th><th>Acciones</th></tr>
+            </thead>
+            <tbody id="user-table-body"></tbody>
+        </table>
+    </div>
 </section>
 
 <script>
-    // NAVEGACIÓN
+    let usuariosGlobales = [];
+
+    // --- FUNCIONES DE DISEÑO ---
+    function toggleAddForm(show) {
+        const toolbar = document.getElementById('config-toolbar');
+        const form = document.getElementById('user-form-container');
+        const table = document.getElementById('registered-users-section');
+
+        if(show) {
+            toolbar.style.display = 'none';
+            table.style.display = 'none';
+            form.style.display = 'block';
+        } else {
+            cancelEdit();
+            toolbar.style.display = 'flex';
+            table.style.display = 'block';
+            form.style.display = 'none';
+        }
+    }
+
+    function filterUsers() {
+        const query = document.getElementById('user-search').value.toLowerCase();
+        const rows = document.querySelectorAll('#user-table-body tr');
+        
+        rows.forEach(row => {
+            const name = row.cells[0].textContent.toLowerCase();
+            row.style.display = name.includes(query) ? '' : 'none';
+        });
+    }
+
+    // --- LÓGICA DE DATOS ---
     function showView(viewId) {
+        if(viewId !== 'config') toggleAddForm(false);
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
         document.getElementById(viewId).classList.add('active');
-        
         document.querySelectorAll('nav button').forEach(b => {
             b.classList.remove('active');
             if(b.innerText.toLowerCase().includes(viewId.substring(0,3))) b.classList.add('active');
         });
-        
-        // Refrescar datos al cambiar de vista
         if(viewId === 'historial' || viewId === 'reportes') cargarRegistros();
         if(viewId === 'config' || viewId === 'asistencia') cargarUsuarios();
     }
 
-    // --- CONEXIÓN CON PHP (FETCH API) ---
-
-    // 1. Cargar Usuarios desde la BD
     async function cargarUsuarios() {
-        const respuesta = await fetch('api_usuarios.php');
-        const usuarios = await respuesta.json();
-        
-        // Llenar Selector de Asistencia
-        document.getElementById('user-select').innerHTML = usuarios.map(u => 
-            `<option value="${u.id}">${u.nombre_completo} (${u.cargo})</option>`
-        ).join('');
-
-        // Llenar Tabla de Configuración (CRUD)
-        document.getElementById('user-table-body').innerHTML = usuarios.map(u => `
-            <tr>
-                <td>${u.nombre_completo}</td>
-                <td>${u.cargo}</td>
-                <td>
-                    <img src="assets/borrar.png" class="action-icon" title="Eliminar" onclick="deleteUser(${u.id})">
-                </td>
-            </tr>
-        `).join('');
+        try {
+            const respuesta = await fetch('api_usuarios.php');
+            usuariosGlobales = await respuesta.json();
+            document.getElementById('user-select').innerHTML = usuariosGlobales.map(u => 
+                `<option value="${u.id}">${u.nombre_completo} (${u.cargo})</option>`
+            ).join('');
+            document.getElementById('user-table-body').innerHTML = usuariosGlobales.map(u => `
+                <tr>
+                    <td>${u.nombre_completo}</td>
+                    <td>${u.cargo}</td>
+                    <td>
+                        <img src="assets/editar_usuario.png" class="action-icon" title="Editar" onclick="editUserMode(${u.id})">
+                        <img src="assets/eliminar_usuario.png" class="action-icon" title="Eliminar" onclick="deleteUser(${u.id}, '${u.nombre_completo}')">
+                    </td>
+                </tr>
+            `).join('');
+        } catch (error) { console.error(error); }
     }
 
-    // 2. Crear Nuevo Usuario en la BD
     async function createUser() {
-        const nombre = document.getElementById('new-name').value;
+        const nombre = document.getElementById('new-name').value.trim();
         const cargo = document.getElementById('new-role').value;
         if(!nombre) return alert("Ingrese un nombre");
-        
         await fetch('api_usuarios.php', {
             method: 'POST',
             body: JSON.stringify({ nombre_completo: nombre, cargo: cargo }),
             headers: { 'Content-Type': 'application/json' }
         });
-        
-        document.getElementById('new-name').value = '';
-        cargarUsuarios(); // Recargar tabla
-        alert("Usuario añadido correctamente");
+        toggleAddForm(false);
+        cargarUsuarios();
+        alert("Usuario añadido");
     }
 
-    // 3. Eliminar Usuario de la BD
-    async function deleteUser(id) {
-        if(confirm("¿Eliminar este usuario? Sus registros de asistencia también se borrarán.")) {
+    function editUserMode(id) {
+        const u = usuariosGlobales.find(user => user.id == id);
+        if(!u) return;
+        toggleAddForm(true);
+        document.getElementById('edit-user-id').value = u.id;
+        document.getElementById('new-name').value = u.nombre_completo;
+        document.getElementById('new-role').value = u.cargo;
+        document.getElementById('form-title').innerText = "Editar Usuario";
+        document.getElementById('btn-create').style.display = 'none';
+        document.getElementById('btn-update').style.display = 'inline-block';
+    }
+
+    function cancelEdit() {
+        document.getElementById('edit-user-id').value = '';
+        document.getElementById('new-name').value = '';
+        document.getElementById('form-title').innerText = "Añadir Nuevo Usuario";
+        document.getElementById('btn-create').style.display = 'inline-block';
+        document.getElementById('btn-update').style.display = 'none';
+    }
+
+    async function updateUser() {
+        const id = document.getElementById('edit-user-id').value;
+        const nombre = document.getElementById('new-name').value.trim();
+        const cargo = document.getElementById('new-role').value;
+        await fetch('api_usuarios.php', {
+            method: 'PUT',
+            body: JSON.stringify({ id: id, nombre_completo: nombre, cargo: cargo }),
+            headers: { 'Content-Type': 'application/json' }
+        });
+        toggleAddForm(false);
+        cargarUsuarios();
+        alert("Actualizado");
+    }
+
+    async function deleteUser(id, nombre) {
+        if(confirm(`¿Eliminar a ${nombre}?`)) {
             await fetch('api_usuarios.php', {
                 method: 'DELETE',
                 body: JSON.stringify({ id: id }),
                 headers: { 'Content-Type': 'application/json' }
             });
-            cargarUsuarios(); // Recargar tabla
+            cargarUsuarios();
         }
     }
 
-    // 4. Registrar Entrada o Salida en la BD
-   async function registrar(tipo) {
-    const userId = document.getElementById('user-select').value;
-    if(!userId) return alert("Seleccione un usuario primero");
-
-    try {
+    async function registrar(tipo) {
+        const userId = document.getElementById('user-select').value;
         await fetch('api_registros.php', {
             method: 'POST',
             body: JSON.stringify({ usuario_id: userId, tipo_evento: tipo }),
             headers: { 'Content-Type': 'application/json' }
         });
-        
-        alert(`✅ Registro de ${tipo} guardado con éxito.`);
-        
-        cargarRegistros(); 
-        
-    } catch (error) {
-        alert("Hubo un error al guardar el registro.");
-        console.error(error);
+        alert(`Registro de ${tipo} exitoso`);
     }
-}
 
-    // 5. Cargar Historial y Reportes desde la BD
     async function cargarRegistros() {
         const respuesta = await fetch('api_registros.php');
         const logs = await respuesta.json();
-
-        // Llenar Tabla de Historial
         document.getElementById('log-table-body').innerHTML = logs.map(l => `
             <tr>
                 <td>${l.nombre_completo}</td>
                 <td>${l.cargo}</td>
-                <td style="color:${l.tipo_evento === 'Entrada' ? '#7A1E2C' : '#707070'}"><strong>${l.tipo_evento}</strong></td>
+                <td><strong>${l.tipo_evento}</strong></td>
                 <td>${l.fecha_hora}</td>
             </tr>
         `).join('');
+    }
 
-        // Generar Reporte Visual Sencillo
-        const conteo = {};
-        logs.forEach(l => {
-            if(l.tipo_evento === 'Entrada') {
-                conteo[l.cargo] = (conteo[l.cargo] || 0) + 1;
-            }
+    async function login() {
+        const user = document.getElementById('login-user').value;
+        const pass = document.getElementById('login-pass').value;
+        const resp = await fetch('api_login.php', {
+            method: 'POST',
+            body: JSON.stringify({ accion: 'login', usuario: user, password: pass }),
+            headers: { 'Content-Type': 'application/json' }
         });
-        
-        document.getElementById('stats-summary').innerHTML = Object.entries(conteo).map(([cargo, cantidad]) => `
-            <div style="background:var(--primario); color:white; padding:15px; border-radius:10px; flex:1; text-align:center;">
-                <div style="font-size:12px; opacity:0.8;">Entradas de ${cargo}s</div>
-                <div style="font-size:24px; font-family:'Arial Black';">${cantidad}</div>
-            </div>
-        `).join('') || "No hay entradas registradas.";
+        const res = await resp.json();
+        if (res.status === 'success') {
+            document.getElementById('login-view').classList.remove('active');
+            document.getElementById('admin-session-zone').style.display = 'block';
+            document.getElementById('admin-name').innerText = res.nombre;
+            document.getElementById('main-nav').style.display = 'flex';
+            showView('asistencia');
+        } else {
+            document.getElementById('login-error').innerText = res.message;
+            document.getElementById('login-error').style.display = 'block';
+        }
     }
 
-    // Función para iniciar sesión
-async function login() {
-    const user = document.getElementById('login-user').value;
-    const pass = document.getElementById('login-pass').value;
-    const errorDiv = document.getElementById('login-error');
-
-    const respuesta = await fetch('api_login.php', {
-        method: 'POST',
-        body: JSON.stringify({ accion: 'login', usuario: user, password: pass }),
-        headers: { 'Content-Type': 'application/json' }
-    });
-    
-    const resultado = await respuesta.json();
-
-    if (resultado.status === 'success') {
-        document.getElementById('login-view').classList.remove('active');
-        document.getElementById('admin-session-zone').style.display = 'block';
-        document.getElementById('admin-name').innerText = resultado.nombre;
-        document.getElementById('main-nav').style.display = 'flex';
-        showView('asistencia'); // Ir a la pantalla principal
-    } else {
-        errorDiv.innerText = resultado.message;
-        errorDiv.style.display = 'block';
+    async function logout() {
+        await fetch('api_login.php', {
+            method: 'POST',
+            body: JSON.stringify({ accion: 'logout' }),
+            headers: { 'Content-Type': 'application/json' }
+        });
+        location.reload();
     }
-}
-
-// Función para cerrar sesión
-async function logout() {
-    await fetch('api_login.php', {
-        method: 'POST',
-        body: JSON.stringify({ accion: 'logout' }),
-        headers: { 'Content-Type': 'application/json' }
-    });
-    
-    // Resetear interfaz
-    document.getElementById('admin-session-zone').style.display = 'none';
-    document.getElementById('main-nav').style.display = 'none';
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    document.getElementById('login-view').classList.add('active');
-    
-    // Limpiar campos
-    document.getElementById('login-user').value = '';
-    document.getElementById('login-pass').value = '';
-}
-
-// Ocultar navegación al inicio hasta que haya login
-document.getElementById('main-nav').style.display = 'none';
-
-    cargarUsuarios();
-    cargarRegistros();
 </script>
 </body>
 </html>
