@@ -36,7 +36,7 @@ switch ($route) {
 
     case 'home':
     default:
-        header('Location: /proyectoAlcantara/Public/Views/login.php');
+        header('Location: /MiniProyectoIdea/Public/Views/login.php');
         exit;
         break;
 }

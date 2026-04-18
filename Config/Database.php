@@ -5,19 +5,20 @@ class Database {
     private $host = 'localhost';
     private $dbname = 'sistema_asistencia_pj';
     private $username = 'root';
-    private $password = '';
-    private $conexion = 8889;
+    private $password = 'root';
+    private $port = 8889;
+    private $conexion = null;
 
     public function conectar() {
         try {
             // 1. Conectar sin base de datos para crearla si no existe
-            $dsn_init = "mysql:host={$this->host};charset=utf8mb4";
+            $dsn_init = "mysql:host={$this->host};port={$this->port};charset=utf8mb4";
             $pdo_init = new PDO($dsn_init, $this->username, $this->password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
             $pdo_init->exec("CREATE DATABASE IF NOT EXISTS `{$this->dbname}` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci");
             $pdo_init = null; // Cerramos esta conexión inicial
 
             // 2. Conectarse normalmente a la base de datos ya existente
-            $dsn = "mysql:host={$this->host};dbname={$this->dbname};charset=utf8mb4";
+            $dsn = "mysql:host={$this->host};port={$this->port};dbname={$this->dbname};charset=utf8mb4";
             $opciones = [
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION, 
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,       
